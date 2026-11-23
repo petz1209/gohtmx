@@ -1,0 +1,40 @@
+{{define "rider-bikes"}}
+
+<div id="bikes">
+    <h1>Bikes</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Bike</th>
+                <th>Brand</th>
+                <th>Category</th>
+                <th>Wheelsize</th>
+                <th>Travel Front</th>
+                <th>Travel Back</th>
+                <th>Weight</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{if .Error}}
+            <tr><td colspan="100" style="color:red">ERROR {{.Error}}</td></tr>
+            {{else}}
+                {{with .Data}}
+                    {{range $idx, $b := .}}
+                    <tr>
+                        <td>{{$b.Model}} {{$b.ModelYear}}</td>
+                        <td>{{$b.Brand}}</td>
+                        <td>{{$b.Category}}</td>
+                        <td>{{$b.WheelSize}}''</td>
+                        <td>{{$b.TravelFrontMM}} mm</td>
+                        <td>{{$b.TravelRearMM}} mm</td>
+                        <td>{{$b.WeightKg}} kg</td>
+                    </tr>
+
+                    {{end}}
+                {{end}}
+            {{end}}
+        </tbody>
+    </table>
+</div>
+
+{{end}}

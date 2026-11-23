@@ -7,8 +7,7 @@ import (
 	"net/http"
 
 	"bikes/internal/database"
-	"bikes/internal/features/home"
-	"bikes/internal/features/riders"
+	"bikes/internal/features/rider"
 	"bikes/internal/ui"
 )
 
@@ -31,15 +30,11 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("GET "+ui.StaticPrefix, ui.StaticHandler())
 
-	// features
-	if err := home.Register(mux, app, db); err != nil {
+	if err := rider.Register(mux, db, app); err != nil {
 		log.Fatal(err)
 	}
 
-	if err := riders.Register(mux, app, db); err != nil {
-		log.Fatal(err)
-	}
-
+	mux.Handle("/", app.NotFound())
 	svr := &http.Server{
 		Addr:    "localhost:8080",
 		Handler: app.Recover(mux),

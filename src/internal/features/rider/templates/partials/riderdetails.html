@@ -1,0 +1,50 @@
+{{define "rider-details"}}
+
+<div id="rider-details">
+
+    <h1>Competitions</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Series</th>
+                <th>Date</th>
+                <th>Country</th>
+                <th>Location</th>
+                <th>Position</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{with .Competitions}}
+                {{range $idx, $comp := .}}
+                <tr>
+                    <td>{{$comp.Name}}</td>
+                    <td>{{$comp.Date}}</td>
+                    <td>{{$comp.Country}}</td>
+                    <td>{{$comp.Location}}</td>
+                    <td>
+                        {{if eq $comp.State "finished"}}
+                        {{num $comp.Position}}
+                        {{else}}
+                        upcomming
+                        {{end}}
+                    </td>
+                </tr>
+                {{end}}
+            {{end}}
+
+
+
+        </tbody>
+    </table>
+
+    <!--Lazy loading the bikes. this is pretty usefull-->
+    <div id="bikes" hx-trigger="load"
+    hx-get="/riders/partials/{{.Rider.ID}}/bikes"
+    hx-target="#bikes"
+    hx-swap="outerHTML"
+    >LOADING...</div>
+
+    
+    
+</div>
+{{end}}

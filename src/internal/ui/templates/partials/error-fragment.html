@@ -1,0 +1,10 @@
+{{/*
+    Small error box for htmx requests, rendered with a PageError
+    (see Partials.RenderError). The full error page is pages/error.html.
+*/}}
+{{define "error-fragment"}}
+<div class="error-box" role="alert">
+    <strong>Fehler {{.StatusCode}}</strong>
+    <span>{{.Error}}</span>
+</div>
+{{end}}

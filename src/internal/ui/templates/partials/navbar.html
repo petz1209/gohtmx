@@ -1,5 +1,44 @@
+{{/*
+    navbar renders a *Header. Every NavigationItem becomes a "navbar-item":
+      - Link set            -> <a> that navigates
+      - Children set        -> toggle button with a caret, opens a dropdown
+      - Link and Children   -> both: the title navigates, the caret opens
+      - neither             -> plain text
+    Level 1 opens downwards, level 2+ to the right (see app.css / nabar.js).
+*/}}
 {{define "navbar"}}
-<div>
-    <h1>Nav Bar</h1>
-</div>
+<nav class="navbar" aria-label="Hauptnavigation">
+    <a class="navbar-brand" href="/">install<span class="accent">-it</span></a>
+
+    <button class="navbar-burger" type="button" aria-expanded="false" aria-controls="navbar-menu" aria-label="Menü">
+        <span></span><span></span><span></span>
+    </button>
+
+    {{with .Nav}}
+    <ul class="nav-menu" id="navbar-menu">
+        {{range .}}{{template "navbar-item" .}}{{end}}
+    </ul>
+    {{end}}
+</nav>
+{{end}}
+
+{{/* one NavigationItem; calls itself for the children (recursive) */}}
+{{define "navbar-item"}}
+<li class="nav-item">
+    {{if .Link}}
+    <a class="nav-link" href="{{.Link}}">{{.Title}}</a>
+    {{else if not .Children}}
+    <span class="nav-link">{{.Title}}</span>
+    {{end}}
+
+    {{if .Children}}
+    <button class="nav-toggle{{if not .Link}} nav-link{{end}}" type="button" aria-expanded="false"
+        {{if .Link}}aria-label="{{.Title}} Untermenü"{{end}}>
+        {{if not .Link}}{{.Title}}{{end}}<span class="nav-caret" aria-hidden="true"></span>
+    </button>
+    <ul class="nav-dropdown">
+        {{range .Children}}{{template "navbar-item" .}}{{end}}
+    </ul>
+    {{end}}
+</li>
 {{end}}

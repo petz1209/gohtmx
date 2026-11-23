@@ -4,14 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Title}}</title>
-
+    <script src="/static/htmx.min.js"></script>
+    <script src="/static/js/navbar.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
     <link rel="stylesheet" href="/static/css/app.css">
 
     <!-- optional: feature specific css/js (use the asset func for the feature's static files) -->
     {{block "head" .}}{{end}}
 </head>
 <body>
+    {{/* navbar by default. A page without navbar defines:
+           {{define "navbar-slot"}}<!-- no navbar -->{{end}}
+         The body must not be empty: Go ignores an empty redefinition
+         (only whitespace/template comments) and would keep the navbar.
+         html/template strips the HTML comment from the output. */}}
+    {{block "navbar-slot" .}}{{template "navbar" .Header}}{{end}}
+
     {{template "content" .}}
+    <div id="toasts" aria-live="polite"></div>
+    <template id="toast-template">
+        <div class="toast" role="status"><span class="toast-msg"></span></div>
+    </template>
 </body>
 </html>
 {{end}}

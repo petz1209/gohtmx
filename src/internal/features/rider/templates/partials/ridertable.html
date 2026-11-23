@@ -1,7 +1,5 @@
-{{define "table"}}
-
-
-{{with .Data}}
+{{define "rider-table"}}
+{{with .}}
 <table>
     <thead>
         <tr>
@@ -13,13 +11,20 @@
             <th>Team</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="rider-rows">
         
         {{ range $idx, $item := .}}
         <tr>
             <td>{{$item.ID}}</td>
             <td>{{str $item.NickName}}</td>
-            <td><a href="/riders/{{$item.ID}}">{{$item.FirstName}} {{$item.LastName}}</a></td>
+            <td>
+                <button hx-get="/riders/partials/{{$item.ID}}/details"
+                hx-trigger="click"
+                hx-target="#rider-details"
+                hx-swap="outerHTML"
+                >{{$item.FirstName}} {{$item.LastName}}
+                </button>
+            </td>
             <td>{{str $item.Nationality}}</td>
             <td>{{date $item.BirthDate}}</td>
             <td>
@@ -32,7 +37,6 @@
             </td>
         </tr>
         {{end}}
-
     </tbody>
 </table>
 {{end}}

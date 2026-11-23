@@ -1,14 +1,10 @@
-
-{{define "error"}}
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
+{{/*
+    Content of the global error page, rendered into "layout" with a PageError.
+    Not part of the global templates (see errorPage in app.go).
+*/}}
+{{define "content"}}
+<main class="container">
     <h1>Error {{.StatusCode}}</h1>
-    <p>{{ .Error }}</p>
-</body>
-</html>
-{{end }}
+    <p>{{.Error}}</p>
+</main>
+{{end}}

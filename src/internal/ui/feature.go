@@ -14,10 +14,11 @@ const pagesDir = "templates/pages/"
 // and static files. It knows nothing about routing; the feature's router
 // mounts StaticHandler and the handlers itself.
 type Feature struct {
-	name   string
-	prefix string // "/assets/<name>/"
-	static http.Handler
-	pages  map[string]*Page
+	name     string
+	prefix   string // "/assets/<name>/"
+	static   http.Handler
+	pages    map[string]*Page
+	partials *Partials
 }
 
 // NewFeature parses all pages of the feature. Every page gets its own
@@ -49,6 +50,15 @@ func (a *App) NewFeature(name, defaultTitle string, fsys fs.FS) (*Feature, error
 		return nil, fmt.Errorf("ui: feature %q templates: %w", name, err)
 	}
 
+	// partials: every {{define}} of the feature set, rendered on its own by name.
+	// Own copy, because an executed html/template can no longer be cloned
+	// (shared still has to be cloned for the pages below).
+	partials, err := shared.Clone()
+	if err != nil {
+		return nil, err
+	}
+	f.partials = &Partials{feature: name, tmpl: partials}
+
 	// one set per page: feature set + that page
 	for _, file := range findHTML(fsys, "templates", isPage) {
 		pageName := strings.TrimSuffix(strings.TrimPrefix(file, pagesDir), ".html")
@@ -63,7 +73,7 @@ func (a *App) NewFeature(name, defaultTitle string, fsys fs.FS) (*Feature, error
 		if tmpl.Lookup("content") == nil {
 			return nil, fmt.Errorf("ui: feature %q page %q does not define \"content\"", name, pageName)
 		}
-		f.pages[pageName] = &Page{name: name + "/" + pageName, defaultTitle: defaultTitle, tmpl: tmpl}
+		f.pages[pageName] = &Page{name: name + "/" + pageName, defaultTitle: defaultTitle, tmpl: tmpl, app: a}
 	}
 
 	if _, err := fs.Stat(fsys, "static"); err == nil {
@@ -86,6 +96,10 @@ func (f *Feature) Page(name string) (*Page, error) {
 	}
 	return p, nil
 }
+
+// Partials returns the feature's partials: every {{define}} block from the
+// global templates and the feature's templates outside pages/.
+func (f *Feature) Partials() *Partials { return f.partials }
 
 // StaticPrefix is the URL prefix of the feature's static files: "/assets/<name>/".
 func (f *Feature) StaticPrefix() string { return f.prefix }

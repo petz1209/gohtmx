@@ -36,6 +36,18 @@
 //
 // Template data is always a ui.PageData; your own data goes in PageData.Data.
 //
+// # Partials (fragments without layout, e.g. for htmx)
+//
+// Every {{define}} block of the feature set (global templates + feature
+// templates outside pages/) can be rendered on its own by name:
+//
+//	f.Partials().Render("rider-details", w, r, data)
+//
+// Put blocks that are used both inside a page ({{template "rider-details" .}})
+// and on their own into templates/partials/. Blocks defined in a page file
+// are not reachable as partials. Names are resolved at request time;
+// f.Partials().Check(names...) in the router catches typos at startup.
+//
 // # Template functions
 //
 //	{{asset "home.css"}}  -> /assets/<name>/home.css

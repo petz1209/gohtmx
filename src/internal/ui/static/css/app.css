@@ -1,7 +1,432 @@
-h1 {
-    color: green;
+/* ==========================================================================
+   install-it – base styles
+   Colors from the branding board (ci/Install-It Branding Board...png):
+   navy for text/surfaces, orange as the accent ("-it", swoosh, check mark).
+   ========================================================================== */
+
+:root {
+    /* brand */
+    --navy:         #0c2b55;
+    --navy-dark:    #081f3f;
+    --navy-light:   #1d4176;
+    --orange:       #f7901e;
+    --orange-dark:  #d9760a;
+
+    /* neutrals */
+    --white:        #ffffff;
+    --bg:           #f4f6f9;
+    --surface:      #ffffff;
+    --border:       #dde3ec;
+    --text:         var(--navy);
+    --text-muted:   #5b6b82;
+
+    /* status (toasts) */
+    --success:      #2e8b57;
+    --info:         var(--navy-light);
+    --warn:         var(--orange);
+    --error:        #c62828;
+
+    /* shape */
+    --radius:       8px;
+    --radius-lg:    14px;
+    --shadow:       0 1px 3px rgba(12, 43, 85, .08), 0 4px 12px rgba(12, 43, 85, .06);
+
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* --- base ----------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-    background: lightgray;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    color: var(--navy);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    margin: 0 0 .75rem;
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+
+a {
+    color: var(--navy);
+    text-decoration-color: var(--orange);
+    text-underline-offset: 3px;
+}
+a:hover { color: var(--orange-dark); }
+
+/* the "-it" accent: <span class="accent">-it</span> */
+.accent { color: var(--orange); }
+
+/* small caps tagline like "IT. INSTALLIERT. BETREUT." */
+.tagline {
+    color: var(--text-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+/* --- layout --------------------------------------------------------------- */
+
+/* --- navbar ----------------------------------------------------------------
+   markup: templates/partials/navbar.html, behaviour: js/app.js
+   .nav-item.open  -> its dropdown is visible
+   .navbar.open    -> mobile menu is visible
+   -------------------------------------------------------------------------- */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 60px;
+    padding: 0 1.5rem;
+    background: var(--navy);
+    color: var(--white);
+    border-bottom: 3px solid var(--orange);
+
+    /* shared by .nav-dropdown padding and the level-2 offset, keeps them in sync */
+    --dropdown-pad: .4rem;
+    --dropdown-border: 3px;
+}
+/* plain classes (not ".navbar ul"), so the .nav-dropdown padding below wins */
+.nav-menu, .nav-dropdown { list-style: none; margin: 0; padding: 0; }
+
+.navbar-brand {
+    color: var(--white);
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    text-decoration: none;
+}
+.navbar-brand:hover { color: var(--white); }
+
+/* menu and items stretch to the full navbar height, so a dropdown at
+   top: 100% starts exactly at the navbar's bottom border */
+.nav-menu {
+    display: flex;
+    align-self: stretch;
+    align-items: stretch;
+    gap: .25rem;
+}
+.nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* reset the global button look for everything inside the navbar */
+.navbar .nav-toggle,
+.navbar .navbar-burger {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-weight: 600;
+    padding: .5rem .35rem;
+    border-radius: var(--radius);
+}
+
+.navbar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .5rem .75rem;
+    color: var(--white);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+}
+.navbar .nav-link:hover,
+.navbar .nav-toggle:hover,
+.nav-menu > .nav-item.open > .nav-link {
+    color: var(--orange);
+    background: rgba(255, 255, 255, .06);
+}
+
+/* caret: small triangle, points down; rotates when open */
+.nav-caret {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid currentColor;
+    transition: transform .15s;
+}
+.nav-item.open > .nav-toggle .nav-caret { transform: rotate(180deg); }
+
+/* level 1: opens downwards. Its 3px orange top border lies exactly on the
+   navbar's 3px orange bottom border, so both read as one line. */
+.nav-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    min-width: 210px;
+    padding: var(--dropdown-pad) 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: var(--dropdown-border) solid var(--orange);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 8px 24px rgba(12, 43, 85, .15);
+}
+.nav-item.open > .nav-dropdown { display: block; }
+
+.nav-dropdown .nav-item { justify-content: space-between; }
+.navbar .nav-dropdown .nav-link {
+    flex: 1;
+    justify-content: space-between;
+    padding: .5rem 1rem;
+    color: var(--navy);
+    font-weight: 500;
+    border-radius: 0;
+}
+.navbar .nav-dropdown .nav-toggle { color: var(--navy); border-radius: 0; padding: .5rem .75rem; }
+.navbar .nav-dropdown .nav-link:hover,
+.navbar .nav-dropdown .nav-toggle:hover,
+.nav-dropdown .nav-item.open > .nav-link {
+    color: var(--navy);
+    background: rgba(247, 144, 30, .1);
+    box-shadow: inset 3px 0 0 var(--orange);
+}
+
+/* level 2+: opens to the right, caret points right.
+   Items inside a dropdown are not positioned, so a nested dropdown is placed
+   relative to its parent dropdown, not to the item. Its top edge then lines up
+   exactly with the parent's top edge: the offset is only the parent's top
+   border (whole px), no rem padding that the browser would round differently. */
+.nav-dropdown .nav-item { position: static; }
+.nav-dropdown .nav-dropdown {
+    top: calc(-1 * var(--dropdown-border));
+    left: calc(100% + 1px); /* + parent's 1px right border */
+}
+.nav-dropdown .nav-caret,
+.nav-dropdown .nav-item.open > .nav-toggle .nav-caret { transform: rotate(-90deg); }
+
+/* burger: only on small screens */
+.navbar .navbar-burger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-left: auto;
+    padding: .6rem;
+}
+.navbar-burger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 0;
+        padding: .5rem 1rem;
+    }
+    .navbar .navbar-burger { display: flex; }
+
+    .nav-menu {
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding: .5rem 0;
+    }
+    .navbar.open .nav-menu { display: flex; }
+
+    .nav-item { flex-wrap: wrap; }
+    .navbar .nav-link { flex: 1; }
+
+    /* dropdowns become indented lists inside the navy menu */
+    .nav-dropdown,
+    .nav-dropdown .nav-dropdown {
+        position: static;
+        flex-basis: 100%;
+        min-width: 0;
+        padding: 0 0 0 1rem;
+        background: transparent;
+        border: 0;
+        border-left: 2px solid rgba(247, 144, 30, .5);
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .navbar .nav-dropdown .nav-link,
+    .navbar .nav-dropdown .nav-toggle { color: var(--white); }
+    .navbar .nav-dropdown .nav-link:hover,
+    .navbar .nav-dropdown .nav-toggle:hover,
+    .nav-dropdown .nav-item.open > .nav-link {
+        color: var(--orange);
+        background: transparent;
+        box-shadow: none;
+    }
+    .nav-dropdown .nav-caret { transform: none; }
+    .nav-dropdown .nav-item.open > .nav-toggle .nav-caret { transform: rotate(180deg); }
+}
+
+main, .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 1.25rem 1.5rem;
+}
+
+/* --- buttons -------------------------------------------------------------- */
+
+button, .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .9rem;
+    border: 1px solid var(--navy);
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: var(--white);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+button:hover, .btn:hover {
+    background: var(--navy-light);
+    border-color: var(--navy-light);
+}
+button:focus-visible, .btn:focus-visible, a:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* primary call to action in orange */
+.btn-primary {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+}
+.btn-primary:hover { background: var(--orange-dark); border-color: var(--orange-dark); }
+
+/* quiet button, e.g. links inside table cells */
+.btn-ghost, td button {
+    background: transparent;
+    border-color: transparent;
+    color: var(--navy);
+    padding: .25rem .5rem;
+}
+.btn-ghost:hover, td button:hover {
+    background: rgba(247, 144, 30, .12);
+    border-color: transparent;
+    color: var(--navy);
+}
+
+/* --- tables --------------------------------------------------------------- */
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+thead th {
+    background: var(--navy);
+    color: var(--white);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-align: left;
+    text-transform: uppercase;
+    padding: .75rem 1rem;
+}
+td {
+    padding: .6rem 1rem;
+    border-top: 1px solid var(--border);
+}
+tbody tr:hover { background: #f8fafc; }
+
+tr.selected {
+    background: rgba(247, 144, 30, .12);
+    box-shadow: inset 4px 0 0 var(--orange);
+}
+tr.selected:hover { background: rgba(247, 144, 30, .18); }
+
+/* --- htmx ----------------------------------------------------------------- */
+
+.htmx-request { opacity: .6; transition: opacity .2s; }
+
+/* error box for failed htmx requests (templates/partials/error-fragment.html) */
+.error-box {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+    padding: .75rem 1rem;
+    background: #fdecea;
+    color: var(--error);
+    border: 1px solid #f5c2c0;
+    border-left: 4px solid var(--error);
+    border-radius: var(--radius);
+}
+
+/* --- toasts --------------------------------------------------------------- */
+
+#toasts {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    z-index: 1000;
+}
+
+.toast {
+    min-width: 260px;
+    max-width: 380px;
+    padding: .75rem 1rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--info);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    animation: toast-in .2s ease-out;
+}
+.toast-success { border-left-color: var(--success); }
+.toast-info    { border-left-color: var(--info); }
+.toast-warm,
+.toast-warn    { border-left-color: var(--warn); }
+.toast-error,
+.toast-danger  { border-left-color: var(--error); }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; }
 }

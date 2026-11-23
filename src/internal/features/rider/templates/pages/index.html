@@ -1,0 +1,14 @@
+{{define "head"}}
+<script src="{{asset "rider.js"}}" defer></script>
+{{end}}
+
+
+{{define "content"}}
+<div>
+    {{template "rider-table" .Data}}
+
+    <!--placeholder for the rider details when a rider is clicked in the table-->
+    <div id="rider-details"></div>
+
+</div>
+{{end}}

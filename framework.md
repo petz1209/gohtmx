@@ -90,9 +90,14 @@ func (a *App)     NewFeature(name, defaultTitle string, fsys fs.FS) (*Feature, e
 func (f *Feature) Page(name string) (*Page, error)    // templates/pages/<name>.html
 func (f *Feature) StaticPrefix() string               // "/assets/<name>/"
 func (f *Feature) StaticHandler() http.Handler        // serviert <feature>/static/
+func (f *Feature) Partials() *Partials                // alle {{define}}-Blöcke des Features
 
 // pro Seite
 func (p *Page) Render(w http.ResponseWriter, r *http.Request, data ui.PageData) error
+
+// Partials: einzelne {{define}}-Blöcke ohne Layout (z.B. htmx-Antworten)
+func (ps *Partials) Render(name string, w http.ResponseWriter, r *http.Request, data any) error
+func (ps *Partials) Check(names ...string) error      // optional beim Start: gibt es alle Namen?
 
 type PageData struct {
     Title  string   // leer → defaultTitle des Features
@@ -292,8 +297,12 @@ wird explizit übergeben, und Template-Fehler fallen beim Start auf statt beim A
 
 ## Noch nicht umgesetzt
 
-- **htmx-Fragmente:** `Render` rendert immer die ganze Seite (`layout`). Rendering von
-  Fragmenten (z.B. nur ein Panel bei `HX-Request`) kommt, sobald htmx im Projekt genutzt wird.
+- **htmx-Fragmente:** Einzelne Blöcke lassen sich per `Partials().Render(name, ...)` rendern.
+  Was in einer Seite **und** allein gebraucht wird, liegt in `templates/partials/` und wird in der
+  Seite per `{{template "name" .}}` eingebunden. Der Handler entscheidet selbst, ob er die Seite oder
+  ein Partial rendert (keine automatische Umschaltung per `HX-Request`). Namen werden beim Request
+  aufgelöst. `Partials().Check(...)` im Router fängt Tippfehler beim Start ab.
+  Offen: Fehlerdarstellung für Fragmente (heute Plain Text mit Status) und `Vary: HX-Request`.
 - **Fehlerseite:** `error.html` existiert, ist aber noch nicht verdrahtet. Handler antworten
   bei Render-Fehlern mit einem generischen 500.
 - **Middleware / Auth:** gibt es im Toy-Projekt noch nicht. Im Zielsystem (restify) gilt:
